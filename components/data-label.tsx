@@ -9,9 +9,11 @@ export type DataLabelProps = {
 
 const WHERE: Record<DataLabelProps['storedIn'], string> = {
   'user-database': 'במסד נתונים של מי שמפעיל את האפליקציה',
-  browser: 'בדפדפן שלכם בלבד',
+  browser: 'בדפדפן שלכם בלבד. שום דבר לא נשלח אלינו או לאף אחד אחר',
   none: 'בשום מקום. מה שתזינו נמחק כשתסגרו את הדף',
 };
+
+const NAMES: Record<string, string> = { income: 'סכומי ההכנסות', client_name: 'שמות לקוחות, אם רשמתם' };
 
 export function DataLabel({ personal, storedIn }: DataLabelProps) {
   return (
@@ -19,7 +21,7 @@ export function DataLabel({ personal, storedIn }: DataLabelProps) {
       <h2 id="data-label-title">אילו נתונים האפליקציה שומרת</h2>
       <dl>
         <dt>מידע אישי</dt>
-        <dd>{personal.length ? personal.join(', ') : 'אין. האפליקציה לא מבקשת מידע אישי.'}</dd>
+        <dd>{personal.length ? personal.map((p) => NAMES[p] ?? p).join(', ') : 'אין. האפליקציה לא מבקשת מידע אישי.'}</dd>
         <dt>היכן נשמר</dt>
         <dd>{WHERE[storedIn]}</dd>
       </dl>

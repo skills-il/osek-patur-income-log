@@ -1,0 +1,22 @@
+{
+  "rules": [
+    {
+      "key": "osek_patur_ceiling",
+      "label_he": "תקרת המחזור השנתית לעוסק פטור",
+      "label_en": "Yearly turnover ceiling for an exempt dealer (osek patur)",
+      "value": 120000,
+      "source_url": "https://www.kolzchut.org.il/he/עוסק_פטור",
+      "effective_from": "2025-01-01",
+      "effective_until": "2025-12-31"
+    },
+    {
+      "key": "osek_patur_ceiling",
+      "label_he": "תקרת המחזור השנתית לעוסק פטור",
+      "label_en": "Yearly turnover ceiling for an exempt dealer (osek patur)",
+      "value": 122833,
+      "source_url": "https://www.gov.il/he/service/request-transfer-to-micro-business-owner",
+      "effective_from": "2026-01-01",
+      "effective_until": "2026-12-31"
+    }
+  ]
+}

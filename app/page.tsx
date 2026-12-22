@@ -1,17 +1,24 @@
-import { BillSplitter } from '@/components/bill-splitter';
 import { DataLabel } from '@/components/data-label';
+import { LedgerGate } from '@/components/ledger-provider';
+import { LegalNotice } from '@/components/legal-notice';
+import { Log } from '@/components/log';
 
-// This example App is `legal_domain: general`, so it needs no legal notice. An App in a regulated
-// domain renders <LegalNotice> here, above the result (see AGENTS.md).
 export default function Home() {
   return (
     <>
       <header className="page-header">
-        <h1>מחלקים חשבון</h1>
-        <p>רושמים מי שילם כמה, ומקבלים מי מעביר למי, בכמה שפחות העברות.</p>
+        <h1>יומן הכנסות לעוסק פטור</h1>
+        <p>רושמים כל הכנסה כשהיא מגיעה, ורואים לאורך השנה כמה נשאר עד התקרה.</p>
       </header>
-      <BillSplitter />
-      <DataLabel personal={[]} storedIn="none" />
+      <LegalNotice>
+        <p>
+          זה יומן אישי. הוא אינו ייעוץ מס ואינו דוח שהוגש, והוא מסכם רק את מה שרשמתם, בלי בדיקה של יועץ מס או רואה חשבון.
+          האחריות לדיווח ולתשלום המס היא שלכם, והחישוב המחייב הוא של רשות המסים.
+          היומן אינו מהווה תחליף לייעוץ המתחשב בנתונים ובצרכים המיוחדים של כל אדם.
+        </p>
+      </LegalNotice>
+      <LedgerGate><Log /></LedgerGate>
+      <DataLabel personal={['income', 'client_name']} storedIn="browser" />
     </>
   );
 }

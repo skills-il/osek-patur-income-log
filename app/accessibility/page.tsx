@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export const metadata: Metadata = { title: 'הצהרת נגישות' };
 
-// Replace the bracketed parts before publishing: the statement must name a real contact.
+// Running your own copy? Replace the address below with your own contact.
 export default function Accessibility() {
   return (
     <article className="prose">
@@ -20,9 +20,9 @@ export default function Accessibility() {
       </ul>
       <h2>נתקלתם בבעיה?</h2>
       <p>
-        אם משהו לא נגיש לכם, ספרו לנו ונטפל בזה: [שם רכז הנגישות], [כתובת מייל].
+        אם משהו לא נגיש לכם, ספרו לנו ונטפל בזה: <a href="mailto:alex@agentskills.co.il">alex@agentskills.co.il</a>.
       </p>
-      <p>עדכון אחרון של ההצהרה: [תאריך].</p>
+      <p>עדכון אחרון של ההצהרה: 22.12.2026.</p>
       <p>
         <Link href="/">חזרה לאפליקציה</Link>
       </p>

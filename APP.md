@@ -1,29 +1,32 @@
 ---
-name: bill-splitter
-description: מחלקים חשבון משותף בין חברים, ורואים מי מעביר כמה למי, בכמה שפחות העברות.
+name: osek-patur-income-log
+description: אינו ייעוץ מס ואינו דוח שהוגש. יומן הכנסות לעוסק פטור. רושמים כל הכנסה לאורך השנה, ורואים כמה נשאר עד התקרה ואיפה תסתיים השנה בקצב הזה.
 license: MIT
 template: skills-il/app-template@1
 stack: nextjs
 demo:
-  url: https://skills-il-bill-splitter.vercel.app
+  url: https://osek-patur-income-log.vercel.app
   mode: sample-data
-rules: none
-legal_domain: general
+rules: file
+legal_domain: tax
 data:
-  personal: []
-  stored_in: none
+  personal: [income, client_name]
+  stored_in: browser
 egress: []
 ---
 
-# מחלקים חשבון
+# יומן הכנסות לעוסק פטור
 
-The example App that ships with the Skills IL App template. Replace this file's frontmatter and
-text with your own App's: every field is explained in AGENTS.md.
+יומן אישי שחוזרים אליו לאורך כל השנה: רושמים הכנסה כשהיא מגיעה, והיומן שומר הכול בדפדפן שלכם.
 
 ## מה היא עושה
 
-רושמים מי השתתף בהוצאה משותפת ומי שילם כמה, ומקבלים רשימת העברות קצרה שמאזנת את כולם.
+- מראה כמה רשמתם השנה וכמה נשאר עד התקרה.
+- מעריכה איפה תסתיים השנה אם הקצב יימשך, ומתריעה לפני שעוברים את התקרה.
+- מפרידה מכירת ציוד של העסק, שלא נספרת במחזור.
+- בשנה הראשונה מחשבת את הממוצע החודשי כפול 12, שלפיו קובעים את הסיווג לשנה הבאה.
+- מכינה סיכום שנתי להצהרה בינואר, וקובץ לאקסל.
 
 ## למי היא מיועדת
 
-לכל מי שמתחלק בהוצאה: ארוחה, חופשה, דירה משותפת או מתנה.
+לעוסקים פטורים שרוצים לדעת איפה הם עומדים לפני סוף השנה.

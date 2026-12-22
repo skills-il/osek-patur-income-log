@@ -68,10 +68,19 @@ automated checks before a person ever looks at it.
 
 1. Run the validator from a clone of `skills-il/app-checks`:
    `node <path-to-app-checks>/tools/app-validator.cjs . --local`. Exit 0 means it passed.
-2. `NEXT_PUBLIC_DEMO_MODE=1 npm run build`, then `npm run test:e2e`.
+2. `npm test`, then `NEXT_PUBLIC_DEMO_MODE=1 npm run build` and `npm run test:e2e`, then
+   `npm run build` and `npm run test:own`.
 3. Deploy to Vercel with `NEXT_PUBLIC_DEMO_MODE=1` and put the production address in `demo.url`.
 4. Submit the repository at agentskills.co.il/apps/submit.
 
 ## Notes for this App
 
-(Add anything specific to your App here.)
+- `lib/ledger.ts` holds every calculation, as pure functions with tests in `lib/ledger.test.ts`.
+  Change the test first. Amounts are whole agorot; never add shekels as decimals.
+- The ceiling is read from `rules.json` through `lib/ceiling.ts`. A year that is missing there is
+  shown as missing. Never fall back to another year's figure.
+- **Every January**: add the new year's `osek_patur_ceiling` with its source, then release a new tag.
+  The amount is indexed on 1 January (VAT Law section 126(a)).
+- The log is the user's only copy. Never write over stored data that could not be read, and change
+  the stored shape only with a new `version` and a migration.
+- `npm run test:own` checks the App without demo mode, on a build made without it.
