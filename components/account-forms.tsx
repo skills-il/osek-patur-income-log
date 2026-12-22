@@ -9,6 +9,9 @@ const CREATE_ERRORS: Record<Exclude<OwnerResult, 'created'>, string> = {
   exists: 'ליומן הזה כבר יש בעלים. טענו את הדף מחדש והיכנסו עם החשבון שלכם.',
   'email-taken': 'כתובת המייל הזאת כבר רשומה ב-Supabase. מחקו אותה שם, תחת Authentication ואז Users, או השתמשו בכתובת אחרת.',
   'weak-password': `בחרו סיסמה של ${MIN_PASSWORD} תווים לפחות, שלא קל לנחש.`,
+  'wrong-code': 'קוד ההקמה לא נכון. זה הקוד שבחרתם ב-Vercel. אפשר לראות אותו שם, בהגדרות הפרויקט, תחת Environment Variables.',
+  'code-not-set': 'להעתק הזה אין קוד הקמה. ב-Vercel, בהגדרות הפרויקט, תחת Environment Variables, הוסיפו SETUP_CODE עם קוד שתבחרו, ופרסמו מחדש.',
+  'code-too-short': 'קוד ההקמה שבחרתם קצר מדי. ב-Vercel, בהגדרות הפרויקט, תחת Environment Variables, החליפו את SETUP_CODE בקוד של 8 תווים לפחות, ופרסמו מחדש.',
   'not-configured': 'חסר המפתח הסודי של Supabase. הוסיפו אותו ב-Vercel ופרסמו מחדש.',
   failed: 'לא הצלחנו ליצור את החשבון. נסו שוב בעוד רגע.',
 };
@@ -22,11 +25,12 @@ async function signIn(email: string, password: string): Promise<string | null> {
   return 'הכניסה לא הצליחה. בדקו את החיבור לאינטרנט ונסו שוב.';
 }
 
-type Props = { title: string; children: ReactNode; button: string; busy: string; isNew: boolean; submit: (email: string, password: string) => Promise<string | null> };
+type Props = { title: string; children: ReactNode; button: string; busy: string; isNew: boolean; submit: (email: string, password: string, code: string) => Promise<string | null> };
 
 function AccountForm({ title, children, button, busy, isNew, submit }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [working, setWorking] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -41,7 +45,7 @@ function AccountForm({ title, children, button, busy, isNew, submit }: Props) {
     }
     setWorking(true);
     // On success the log opens and this form goes away.
-    const problem = await submit(email.trim(), password).catch(() => CREATE_ERRORS.failed);
+    const problem = await submit(email.trim(), password, code).catch(() => CREATE_ERRORS.failed);
     setWorking(false);
     if (problem) setError(problem);
   };
@@ -62,6 +66,13 @@ function AccountForm({ title, children, button, busy, isNew, submit }: Props) {
         />
         {isNew && <p id="password-hint" className="hint">{MIN_PASSWORD} תווים לפחות. שמרו אותה במנהל סיסמאות: אין כאן איפוס במייל.</p>}
       </div>
+      {isNew && (
+        <div className="field">
+          <label htmlFor="setup-code">קוד הקמה</label>
+          <input id="setup-code" type="text" dir="ltr" autoComplete="off" autoCapitalize="none" spellCheck={false} value={code} onChange={(e) => setCode(e.target.value)} aria-describedby="code-hint account-error" />
+          <p id="code-hint" className="hint">הקוד שבחרתם כשהקמתם את ההעתק ב-Vercel. צריך אותו רק הפעם.</p>
+        </div>
+      )}
       <p id="account-error" className="error" role="alert">{error}</p>
       <button type="submit" className="primary" disabled={working}>{working ? busy : button}</button>
     </form>
@@ -79,13 +90,13 @@ export function SignIn({ unsaved }: { unsaved: boolean }) {
 
 /** Only in a copy that has no owner yet. */
 export function CreateOwner() {
-  const create = async (email: string, password: string) => {
-    const result = await createOwner(email, password);
+  const create = async (email: string, password: string, code: string) => {
+    const result = await createOwner(email, password, code);
     return result === 'created' ? signIn(email, password) : CREATE_ERRORS[result];
   };
   return (
     <AccountForm title="היומן מוכן. נשאר ליצור חשבון" button="יצירת החשבון" busy="יוצרים…" isNew submit={create}>
-      <p>החשבון הראשון הוא הבעלים של ההעתק הזה, ואחריו אי אפשר להירשם. צרו אותו עכשיו, לפני שאתם שולחים את הכתובת למישהו.</p>
+      <p>החשבון הזה הוא הבעלים של ההעתק, ואחריו אי אפשר להירשם.</p>
     </AccountForm>
   );
 }
