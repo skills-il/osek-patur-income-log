@@ -47,7 +47,7 @@ export function useDatabaseLog(): Store {
         const changes = whole ? replaceWith(target) : changesBetween(stored.current, target);
         if (changes) {
           // Sending the same changes twice does no harm, so a save with no answer can be repeated.
-          const { error } = await db.rpc('save_log', { changes }).abortSignal(patience());
+          const { error } = await db.rpc('save_log', { changes, owner }).abortSignal(patience());
           // Someone else signed in meanwhile: go on with what they changed, if anything.
           if (user.current !== owner) continue;
           if (error) return setUnsaved(true);
@@ -70,13 +70,16 @@ export function useDatabaseLog(): Store {
   const read = useCallback(async () => {
     if (shown.current !== stored.current) return send();
     const before = shown.current;
+    const owner = user.current;
     try {
       const db = await database();
       const { data, error } = await db.rpc('read_log').abortSignal(patience());
       // Something was entered, or someone else signed in, while this was on its way.
-      if (shown.current !== before) return;
+      if (shown.current !== before || user.current !== owner) return;
       if (error) throw error;
       if (data === null) return setClosed({ why: 'not-member' });
+      // Answered for another account. Its own sign-in event is about to read again.
+      if (data.owner !== owner) return;
       const log = parseBackup(JSON.stringify(data));
       if (!log) throw new Error('unexpected shape');
       stored.current = log;
@@ -85,7 +88,7 @@ export function useDatabaseLog(): Store {
       setClosed(null);
     } catch {
       // Keep an open log on the screen; only a log that never opened needs an explanation.
-      if (!before) setClosed({ why: 'unreachable' });
+      if (!before && user.current === owner) setClosed({ why: 'unreachable' });
     }
   }, [send, show]);
 

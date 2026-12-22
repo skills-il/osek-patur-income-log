@@ -58,6 +58,8 @@ language sql stable security invoker set search_path = '' as $$
   select case when exists (select 1 from public.members m where m.user_id = (select auth.uid())) then
     jsonb_build_object(
       'version', 1,
+      -- Whose log this is: the account may have changed while the request was on its way.
+      'owner', (select auth.uid()),
       'startDate', (select s.start_date from public.settings s where s.user_id = (select auth.uid())),
       'lastBackup', (select s.last_backup from public.settings s where s.user_id = (select auth.uid())),
       'entries', coalesce((
@@ -70,12 +72,16 @@ $$;
 
 -- Only what changed, all or nothing: two devices do not overwrite each other's entries, and a
 -- restore from a backup can not stop halfway.
-create function public.save_log(changes jsonb) returns void
+create function public.save_log(changes jsonb, owner uuid) returns void
 language plpgsql security invoker set search_path = '' as $$
 declare me uuid := auth.uid();
 begin
   if not exists (select 1 from public.members m where m.user_id = me) then
     raise exception 'not a member' using errcode = '42501';
+  end if;
+  -- One person's changes sent with another's session: possible when the account changes mid-request.
+  if owner is distinct from me then
+    raise exception 'these changes belong to another account' using errcode = '42501';
   end if;
   if (changes ->> 'replace')::boolean then
     delete from public.entries e where e.user_id = me;
@@ -98,5 +104,5 @@ begin
 end
 $$;
 
-revoke execute on function public.read_log(), public.save_log(jsonb) from public, anon;
-grant execute on function public.read_log(), public.save_log(jsonb) to authenticated;
+revoke execute on function public.read_log(), public.save_log(jsonb, uuid) from public, anon;
+grant execute on function public.read_log(), public.save_log(jsonb, uuid) to authenticated;

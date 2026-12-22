@@ -124,7 +124,7 @@ test('a stranger with the public key can read and write nothing', async () => {
   const row = { id: 'x', date: '2026-01-01', agorot: 100 };
   expect((await stranger.from('entries').insert(row)).error?.code).toBe('42501');
   expect((await stranger.from('members').insert({ user_id: me })).error?.code).toBe('42501');
-  expect((await stranger.rpc('save_log', { changes: { upsert: [row], remove: [], startDate: null, lastBackup: null } })).error?.code).toBe('42501');
+  expect((await stranger.rpc('save_log', { changes: { upsert: [row], remove: [] }, owner: me })).error?.code).toBe('42501');
 });
 
 test('a member can not reach another member\'s log', async () => {
@@ -137,6 +137,10 @@ test('a member can not reach another member\'s log', async () => {
   expect((await db.from('entries').select('*')).data).toEqual([]);
   expect((await db.from('entries').insert({ user_id: owner, id: 'y', date: '2026-01-01', agorot: 1 })).error?.code).toBe('42501');
   await db.from('entries').delete().eq('user_id', owner);
+  // The account changed while a request was on its way: the other person's changes are refused whole.
+  const theirs = { upsert: [{ id: 'z', date: '2026-01-01', agorot: 1, client: '', note: '', equipment: false }], remove: [], replace: true };
+  expect((await db.rpc('save_log', { changes: theirs, owner })).error?.code).toBe('42501');
+  expect((await db.rpc('read_log')).data).toMatchObject({ owner: other, entries: [] });
   const mine = visitor();
   await mine.auth.signInWithPassword({ email: EMAIL, password: PASSWORD });
   expect((await mine.rpc('read_log')).data.entries).toHaveLength(2);
@@ -197,7 +201,8 @@ test('a backup of 1,500 entries is restored whole, and comes back whole', async 
   const other = visitor();
   await other.auth.signInWithPassword({ email: EMAIL, password: PASSWORD });
   const extra = { id: 'extra', date: '2026-01-01', agorot: 100, client: '', note: '', equipment: false };
-  expect((await other.rpc('save_log', { changes: { upsert: [extra], remove: [] } })).error).toBeNull();
+  const owner = (await other.rpc('read_log')).data.owner;
+  expect((await other.rpc('save_log', { owner, changes: { upsert: [extra], remove: [] } })).error).toBeNull();
   await page.getByRole('button', { name: 'מחיקת כל ההכנסות' }).click();
   await expect(page.getByText('1500 ההכנסות')).toBeVisible();
   await expect(page.getByText('ממסד הנתונים, בכל המכשירים')).toBeVisible();
