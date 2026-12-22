@@ -33,8 +33,8 @@ too. Ask it to read `AGENTS.md` and `docs/changing.md` first.
 
 ## Add the new year's ceiling
 
-> Find the osek patur ceiling for the new year on an official source, add it to rules.json with its
-> dates and source, and keep the old years. Run every test and the validator.
+> Find the osek patur ceiling for the new year on the Tax Authority's site or in Reshumot, add it to
+> rules.json with its dates and a link, and keep the old years. Run every test and the validator.
 
 ## Build something similar from the template
 
