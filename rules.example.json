@@ -1,0 +1,13 @@
+{
+  "rules": [
+    {
+      "key": "example_rate",
+      "label_he": "דוגמה בלבד: שם הכלל בעברית",
+      "label_en": "Example only: the rule's name in English",
+      "value": 0,
+      "source_url": "https://www.gov.il/he",
+      "effective_from": "2026-01-01",
+      "effective_until": null
+    }
+  ]
+}
