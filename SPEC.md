@@ -41,7 +41,8 @@ does not decide the question.
 Chosen when the copy is built:
 
 - **With Supabase connected**: in the owner's own Postgres database, behind an email and password.
-  The first person to open a new copy creates the owner's account; after that nobody can sign up.
+  Whoever has the setup code, chosen when the copy was deployed, creates the owner's account; after
+  that nobody can sign up.
   Others can be added by the owner, each with a separate log. A change shows at once and is sent
   right after; if it could not be saved the page says so, keeps it and tries again. When the same
   entry is edited on two devices, the later save wins.

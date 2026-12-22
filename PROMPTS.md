@@ -31,6 +31,12 @@ too. Ask it to read `AGENTS.md` and `docs/changing.md` first.
 > lets them read only my entries, and hide the form and the delete buttons for them. Test that they
 > can not write, and that nobody else gained access.
 
+## Update my copy
+
+> Read docs/updating.md. Bring my copy up to the newest version of
+> https://github.com/skills-il/osek-patur-income-log without losing what I changed. First tell me in
+> Hebrew what is new and what clashes with my changes. Run every test, and wait for my OK before you push.
+
 ## Add the new year's ceiling
 
 > Find the osek patur ceiling for the new year on the Tax Authority's site or in Reshumot, add it to

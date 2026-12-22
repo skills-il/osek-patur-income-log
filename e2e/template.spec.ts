@@ -84,6 +84,7 @@ test('a year with no published ceiling says so and compares with nothing', async
   await expect(page.getByLabel('שנה')).toHaveValue('2027');
   await expect(page.locator('.status')).toContainText('עוד לא מופיעה');
   await expect(page.locator('.gauge')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'איך מעדכנים עותק' })).toHaveAttribute('href', /docs\/updating\.md$/);
 });
 
 test('a backup can be downloaded and restored, and another file is refused', async ({ page }) => {

@@ -18,12 +18,12 @@
 | טלפון ומחשב רואים אותו יומן | כן | לא |
 | מה צריך | חשבון GitHub, Vercel ו-Supabase | חשבון GitHub ו-Vercel, או רק מחשב |
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fskills-il%2Fosek-patur-income-log&project-name=osek-patur-income-log&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22supabase%22%2C%22productSlug%22%3A%22supabase%22%2C%22protocol%22%3A%22storage%22%7D%5D)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fskills-il%2Fosek-patur-income-log&project-name=osek-patur-income-log&env=SETUP_CODE&envDescription=%D7%A7%D7%95%D7%93%20%D7%A9%D7%90%D7%AA%D7%9D%20%D7%9E%D7%9E%D7%A6%D7%99%D7%90%D7%99%D7%9D%20%D7%A2%D7%9B%D7%A9%D7%99%D7%95%2C%208%20%D7%AA%D7%95%D7%95%D7%99%D7%9D%20%D7%9C%D7%A4%D7%97%D7%95%D7%AA.%20%D7%AA%D7%9B%D7%AA%D7%91%D7%95%20%D7%90%D7%95%D7%AA%D7%95%20%D7%A4%D7%A2%D7%9D%20%D7%90%D7%97%D7%AA%2C%20%D7%9B%D7%A9%D7%AA%D7%99%D7%A6%D7%A8%D7%95%20%D7%90%D7%AA%20%D7%94%D7%97%D7%A9%D7%91%D7%95%D7%9F%20%D7%91%D7%90%D7%AA%D7%A8%20%D7%94%D7%97%D7%93%D7%A9&envLink=https%3A%2F%2Fgithub.com%2Fskills-il%2Fosek-patur-income-log%2Fblob%2Fmain%2Fdocs%2Fsetup.md&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22supabase%22%2C%22productSlug%22%3A%22supabase%22%2C%22protocol%22%3A%22storage%22%7D%5D)
 
-הכפתור מקים את האפליקציה עם מסד נתונים. הטבלאות נוצרות לבד. כשהיא מוכנה, פתחו את הכתובת וצרו חשבון:
-**החשבון הראשון הוא הבעלים, ואחריו אי אפשר להירשם.**
+הכפתור מקים את האפליקציה עם מסד נתונים, ומבקש מכם לבחור **קוד הקמה**. הטבלאות נוצרות לבד. כשהיא
+מוכנה, פתחו את הכתובת וצרו חשבון עם הקוד: **החשבון הזה הוא הבעלים, ואחריו אי אפשר להירשם.**
 
-המדריך המלא, צעד אחר צעד: [docs/setup.md](docs/setup.md).
+המדריך המלא, צעד אחר צעד: [docs/setup.md](docs/setup.md). העתק לא מתעדכן לבד: [docs/updating.md](docs/updating.md).
 
 ## לשנות אותו
 

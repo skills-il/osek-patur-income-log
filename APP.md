@@ -6,6 +6,9 @@ template: skills-il/app-template@1
 stack: nextjs
 deploy:
   env:
+    - name: SETUP_CODE
+      description: "קוד שאתם ממציאים עכשיו, 8 תווים לפחות. תכתבו אותו פעם אחת, כשתיצרו את החשבון באתר החדש"
+      required: true
     - name: NEXT_PUBLIC_SUPABASE_URL
       description: "Supabase project address. Filled in by Vercel when Supabase is connected."
       required: false
@@ -24,6 +27,7 @@ demo:
   mode: sample-data
 rules: file
 legal_domain: tax
+category: tax-and-finance
 data:
   personal: [income, client_name, email]
   stored_in: user-database

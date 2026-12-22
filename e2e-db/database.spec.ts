@@ -11,6 +11,7 @@ const visitor = () => createClient(url, publicKey, options);
 
 const EMAIL = 'noa@example.com';
 const PASSWORD = 'correct-horse-battery';
+const CODE = process.env.SETUP_CODE!;
 
 test.describe.configure({ mode: 'serial' });
 test.beforeAll(async () => {
@@ -21,6 +22,11 @@ test.beforeAll(async () => {
 async function fill(page: Page, email: string, password: string) {
   await page.getByLabel('מייל').fill(email);
   await page.getByLabel('סיסמה').fill(password);
+}
+async function create(page: Page, email: string, password: string, code: string) {
+  await fill(page, email, password);
+  await page.getByLabel('קוד הקמה').fill(code);
+  await page.getByRole('button', { name: 'יצירת החשבון' }).click();
 }
 async function open(browser: Browser) {
   const page = await (await browser.newContext()).newPage();
@@ -49,20 +55,23 @@ test('a new copy asks for an owner, refuses a weak password, and opens an empty 
   await expect(page.getByRole('heading', { name: /נשאר ליצור חשבון/ })).toBeVisible();
   await expect(page.locator('.legal-notice')).toBeVisible();
   await accessible(page);
-  await fill(page, EMAIL, 'short');
-  await page.getByRole('button', { name: 'יצירת החשבון' }).click();
+  // Whoever finds the address first does not have the code, so they can not take the copy.
+  for (const wrong of ['', 'not-the-code', `${CODE}x`]) {
+    await create(page, 'stranger@example.com', PASSWORD, wrong);
+    await expect(page.locator('#account-error')).toContainText('קוד ההקמה לא נכון');
+  }
+  expect(await stored()).toBe(0);
+  await create(page, EMAIL, 'short', CODE);
   await expect(page.locator('#account-error')).toContainText('10 תווים');
   expect(await stored()).toBe(0);
-  await fill(page, EMAIL, PASSWORD);
-  await page.getByRole('button', { name: 'יצירת החשבון' }).click();
+  await create(page, EMAIL, PASSWORD, ` ${CODE} `);
   await expect(page.getByText('עוד לא רשמתם הכנסות')).toBeVisible();
   await add(page, '1,250.50', 'נועה');
   await expect(page.locator('.status .total')).toContainText('1,250.5');
   await page.reload();
   await expect(page.locator('.month li')).toContainText('נועה');
   // Someone else had the same form open. It must not make a second owner, or leave an account behind.
-  await fill(late, 'late@example.com', PASSWORD);
-  await late.getByRole('button', { name: 'יצירת החשבון' }).click();
+  await create(late, 'late@example.com', PASSWORD, CODE);
   await expect(late.locator('#account-error')).toContainText('כבר יש בעלים');
   expect(await stored()).toBe(1);
 });

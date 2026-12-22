@@ -47,6 +47,7 @@ export function YearStatus({ ledger, year, today }: { ledger: Ledger; year: numb
       ) : (
         <p className="verdict">
           תקרת {year} עוד לא מופיעה באפליקציה, ולכן אין כאן השוואה. הסכום מתעדכן בכל 1 בינואר. בדקו אותו באתר רשות המסים.
+          העתק שהקמתם לא מתעדכן לבד: <a href="https://github.com/skills-il/osek-patur-income-log/blob/main/docs/updating.md">איך מעדכנים עותק</a>.
         </p>
       )}
 

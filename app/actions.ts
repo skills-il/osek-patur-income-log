@@ -2,6 +2,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { HAS_DATABASE } from '@/lib/database';
+import { checkSetupCode } from '@/lib/setup-code';
 import { MIN_PASSWORD, type OwnerResult } from '@/lib/account';
 
 // The only code that uses the secret key. It runs on the server and does two things: say whether
@@ -20,15 +21,18 @@ export async function ownerState(): Promise<'none' | 'exists' | 'not-configured'
   return data.length > 0 ? 'exists' : 'none';
 }
 
-/** Whoever opens a new copy first becomes its owner. After that this always answers 'exists'. */
-export async function createOwner(email: unknown, password: unknown): Promise<OwnerResult> {
+/** Whoever has the setup code becomes the owner of a new copy. After that this always answers 'exists'. */
+export async function createOwner(email: unknown, password: unknown, code: unknown): Promise<OwnerResult> {
   // A server action is a public address, so nothing about its input can be assumed.
   if (typeof email !== 'string' || typeof password !== 'string' || email.length > 254 || password.length > 72) return 'failed';
-  if (password.length < MIN_PASSWORD) return 'weak-password';
   const db = admin();
   if (!db) return 'not-configured';
   const state = await ownerState();
   if (state !== 'none') return state === 'exists' ? 'exists' : 'failed';
+  const allowed = checkSetupCode(code, process.env.SETUP_CODE);
+  if (allowed === 'wrong') return 'wrong-code';
+  if (allowed !== 'ok') return allowed === 'not-set' ? 'code-not-set' : 'code-too-short';
+  if (password.length < MIN_PASSWORD) return 'weak-password';
 
   // Confirmed at once: a new Supabase project can not send email to everyone.
   const { data, error } = await db.auth.admin.createUser({ email, password, email_confirm: true });
