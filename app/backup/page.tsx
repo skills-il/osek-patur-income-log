@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { LedgerGate } from '@/components/ledger-provider';
+import { LedgerGate } from '@/components/ledger-gate';
 import { Backup } from '@/components/backup';
 
 export const metadata: Metadata = { title: 'גיבוי והגדרות, יומן הכנסות לעוסק פטור' };

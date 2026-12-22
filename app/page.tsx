@@ -1,7 +1,8 @@
 import { DataLabel } from '@/components/data-label';
-import { LedgerGate } from '@/components/ledger-provider';
+import { LedgerGate } from '@/components/ledger-gate';
 import { LegalNotice } from '@/components/legal-notice';
 import { Log } from '@/components/log';
+import { HAS_DATABASE, STORED_IN } from '@/lib/database';
 
 export default function Home() {
   return (
@@ -18,7 +19,7 @@ export default function Home() {
         </p>
       </LegalNotice>
       <LedgerGate><Log /></LedgerGate>
-      <DataLabel personal={['income', 'client_name']} storedIn="browser" />
+      <DataLabel personal={['income', 'client_name', ...(HAS_DATABASE ? ['email'] : [])]} storedIn={STORED_IN} />
     </>
   );
 }

@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, type ChangeEvent } from 'react';
-import { useLedger } from './ledger-provider';
+import { useLedger, useStore } from './ledger-provider';
+import { HAS_DATABASE } from '@/lib/database';
 import { DEMO_MODE } from '@/lib/demo';
 import { download } from '@/lib/download';
 import { emptyLedger, isDate, parseBackup, type Ledger } from '@/lib/ledger';
@@ -10,6 +11,7 @@ const heDate = (d: string) => d.split('-').reverse().map(Number).join('.');
 
 export function Backup() {
   const { ledger, today, update } = useLedger();
+  const { account, unsaved } = useStore();
   const [incoming, setIncoming] = useState<Ledger | null>(null);
   const [clearing, setClearing] = useState(false);
   const [message, setMessage] = useState('');
@@ -51,7 +53,9 @@ export function Backup() {
       <section className="card" aria-labelledby="save-title">
         <h2 id="save-title">גיבוי</h2>
         <p>
-          היומן נמצא רק בדפדפן הזה. אם תמחקו את נתוני הגלישה או תחליפו מכשיר, הוא ייעלם. הורידו גיבוי פעם בחודש ושמרו אותו במקום אחר.
+          {HAS_DATABASE
+            ? 'היומן שמור במסד הנתונים שלכם. במסלול החינמי Supabase לא נותן גיבויים להורדה, אז הורידו גיבוי מכאן פעם בחודש.'
+            : 'היומן נמצא רק בדפדפן הזה. אם תמחקו את נתוני הגלישה או תחליפו מכשיר, הוא ייעלם. הורידו גיבוי פעם בחודש ושמרו אותו במקום אחר.'}
         </p>
         <p className="hint">{ledger.lastBackup ? `הגיבוי האחרון ירד ב-${heDate(ledger.lastBackup)}.` : 'עוד לא הורדתם גיבוי.'}</p>
         <button type="button" className="primary" onClick={save}>הורדת גיבוי</button>
@@ -93,7 +97,7 @@ export function Backup() {
         <h2 id="clear-title">מחיקת היומן</h2>
         {clearing ? (
           <div className="confirm" role="group" aria-label="אישור מחיקה">
-            <p>כל {ledger.entries.length} ההכנסות יימחקו מהדפדפן הזה. אי אפשר לבטל.</p>
+            <p>כל {ledger.entries.length} ההכנסות יימחקו {HAS_DATABASE ? 'ממסד הנתונים, בכל המכשירים' : 'מהדפדפן הזה'}. אי אפשר לבטל.</p>
             <div className="actions">
               <button type="button" className="danger" onClick={clear}>מחיקת הכול</button>
               <button type="button" className="secondary" onClick={() => setClearing(false)}>ביטול</button>
@@ -104,6 +108,15 @@ export function Backup() {
         )}
         {DEMO_MODE && <p className="hint">בגרסת ההדגמה הנתונים לדוגמה חוזרים כשטוענים את הדף מחדש.</p>}
       </section>
+
+      {account && (
+        <section className="card" aria-labelledby="account-title">
+          <h2 id="account-title">החשבון</h2>
+          <p>נכנסתם עם <bdi>{account.email}</bdi>.</p>
+          <button type="button" className="secondary" disabled={unsaved} onClick={account.signOut}>יציאה</button>
+          {unsaved && <p className="hint">אפשר לצאת אחרי שהשינוי האחרון יישמר.</p>}
+        </section>
+      )}
     </>
   );
 }

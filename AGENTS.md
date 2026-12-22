@@ -69,7 +69,7 @@ automated checks before a person ever looks at it.
 1. Run the validator from a clone of `skills-il/app-checks`:
    `node <path-to-app-checks>/tools/app-validator.cjs . --local`. Exit 0 means it passed.
 2. `npm test`, then `NEXT_PUBLIC_DEMO_MODE=1 npm run build` and `npm run test:e2e`, then
-   `npm run build` and `npm run test:own`.
+   `npm run build` and `npm run test:own`, then the database build and `npm run test:db`.
 3. Deploy to Vercel with `NEXT_PUBLIC_DEMO_MODE=1` and put the production address in `demo.url`.
 4. Submit the repository at agentskills.co.il/apps/submit.
 
@@ -81,6 +81,14 @@ automated checks before a person ever looks at it.
   shown as missing. Never fall back to another year's figure.
 - **Every January**: add the new year's `osek_patur_ceiling` with its source, then release a new tag.
   The amount is indexed on 1 January (VAT Law section 126(a)).
-- The log is the user's only copy. Never write over stored data that could not be read, and change
-  the stored shape only with a new `version` and a migration.
-- `npm run test:own` checks the App without demo mode, on a build made without it.
+- The log may be the user's only copy. Never write over stored data that could not be read, and
+  change the stored shape only with a new `version` and a migration.
+- `docs/changing.md` is the map: where things are, how the log is kept, how to add a table. Keep it
+  true when you change the code, and `docs/setup.md` too: people without a technical background
+  follow it.
+- Every table has row level security, a `user_id` and a policy that also checks `members`. A signed-in
+  account alone proves nothing, because Supabase lets anyone sign up. Never use `SUPABASE_SECRET_KEY`
+  outside `app/actions.ts` and `scripts/`.
+- Never edit a migration that was released. Add a new one.
+- Never print or ask for a key, a password or a database address.
+- Three builds, three test suites: see "Tests" in `docs/changing.md`. Run all of them.

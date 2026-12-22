@@ -78,6 +78,8 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
 .status[data-level="over"] { background: var(--status-over); }
 .status a { color: inherit; }
 .status :focus-visible { outline-color: var(--status-ink); }
+.status-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; }
+.sample { border: 1px solid rgb(255 255 255 / 0.6); border-radius: 6px; padding: 0 0.5rem; }
 .status h2 { font-size: 1.0625rem; font-weight: 600; margin: 0; }
 .total { font-size: 2.75rem; font-weight: 700; line-height: 1.15; margin: 0 0 0.75rem; }
 .gauge { position: relative; block-size: 16px; border-radius: 8px; background: rgb(255 255 255 / 0.25); }
@@ -109,7 +111,13 @@ input[aria-invalid] { border-color: var(--danger); }
 .check input { inline-size: 1.375rem; block-size: 1.375rem; min-block-size: 0; flex: none; accent-color: var(--accent); }
 .hint { color: var(--muted); }
 .error { color: var(--danger); font-weight: 600; margin: 0.25rem 0 0; }
-.alert { background: var(--surface); border: 2px solid var(--danger); border-radius: var(--radius); padding: 0.75rem 1rem; }
+.alert > :last-child { margin-block-end: 0; }
+.account { display: grid; gap: 0.875rem; }
+.account > * { margin: 0; }
+.account .error:empty { display: none; }
+.account .hint { margin: 0; }
+.account button { justify-self: start; }
+.alert { margin-block-end: 1.25rem; background: var(--surface); border: 2px solid var(--danger); border-radius: var(--radius); padding: 0.75rem 1rem; }
 
 button { font: inherit; font-weight: 600; cursor: pointer; border-radius: var(--radius); min-block-size: 44px; padding: 0 1.125rem; border: 1px solid transparent; transition: background-color 0.15s, color 0.15s; }
 button:disabled { cursor: not-allowed; opacity: 0.5; }

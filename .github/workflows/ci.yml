@@ -67,3 +67,33 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
+
+  # The App with a database, against a Supabase that lives only as long as this job.
+  database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.122.0
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: supabase start -x studio,imgproxy,storage-api,realtime,edge-runtime,logflare,vector,mailpit,postgres-meta,supavisor
+      - name: Use the local project's settings
+        run: |
+          supabase status -o env | sed -nE \
+            -e 's/^API_URL="?([^"]*)"?$/NEXT_PUBLIC_SUPABASE_URL=\1/p' \
+            -e 's/^PUBLISHABLE_KEY="?([^"]*)"?$/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=\1/p' \
+            -e 's/^SECRET_KEY="?([^"]*)"?$/SUPABASE_SECRET_KEY=\1/p' \
+            -e 's/^DB_URL="?([^"]*)"?$/POSTGRES_URL_NON_POOLING=\1/p' >> "$GITHUB_ENV"
+      - run: npm run build
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: npm run test:db

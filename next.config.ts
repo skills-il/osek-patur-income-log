@@ -2,7 +2,10 @@ import type { NextConfig } from 'next';
 
 // The Skills IL App page shows the Live demo in an iframe, so the site may frame this App and
 // nothing else may. Hosts are written without a scheme (valid CSP, and not outbound traffic).
-const FRAME_ANCESTORS = "frame-ancestors 'self' agentskills.co.il *.agentskills.co.il";
+// A real copy, with someone's own log in it, may not be framed by anyone else.
+const FRAME_ANCESTORS = process.env.NEXT_PUBLIC_DEMO_MODE === '1'
+  ? "frame-ancestors 'self' agentskills.co.il *.agentskills.co.il"
+  : "frame-ancestors 'self'";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,

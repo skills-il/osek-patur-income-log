@@ -4,20 +4,35 @@ description: אינו ייעוץ מס ואינו דוח שהוגש. יומן ה�
 license: MIT
 template: skills-il/app-template@1
 stack: nextjs
+deploy:
+  env:
+    - name: NEXT_PUBLIC_SUPABASE_URL
+      description: "Supabase project address. Filled in by Vercel when Supabase is connected."
+      required: false
+    - name: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+      description: "Supabase public key. Filled in by Vercel."
+      required: false
+    - name: SUPABASE_SECRET_KEY
+      description: "Supabase secret key, server only. Creates the owner's account. Filled in by Vercel."
+      required: false
+    - name: POSTGRES_URL_NON_POOLING
+      description: "Database address, server only. Creates the tables on deploy. Filled in by Vercel."
+      required: false
+  integrations: [supabase]
 demo:
   url: https://osek-patur-income-log.vercel.app
   mode: sample-data
 rules: file
 legal_domain: tax
 data:
-  personal: [income, client_name]
-  stored_in: browser
+  personal: [income, client_name, email]
+  stored_in: user-database
 egress: []
 ---
 
 # יומן הכנסות לעוסק פטור
 
-יומן אישי שחוזרים אליו לאורך כל השנה: רושמים הכנסה כשהיא מגיעה, והיומן שומר הכול בדפדפן שלכם.
+יומן אישי שחוזרים אליו לאורך כל השנה: רושמים הכנסה כשהיא מגיעה, והיומן נשמר במסד נתונים בחשבון שלכם, עם כניסה בסיסמה. אפשר גם בלי מסד נתונים, ואז הוא נשמר בדפדפן.
 
 ## מה היא עושה
 

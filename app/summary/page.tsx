@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { LedgerGate } from '@/components/ledger-provider';
+import { LedgerGate } from '@/components/ledger-gate';
 import { LegalNotice } from '@/components/legal-notice';
 import { Summary } from '@/components/summary';
 

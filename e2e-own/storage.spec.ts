@@ -6,6 +6,12 @@ test('a new log opens empty, without the demo banner', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByText('עוד לא רשמתם הכנסות')).toBeVisible();
   await expect(page.locator('.demo-banner')).toHaveCount(0);
+  await expect(page.locator('.sample')).toHaveCount(0);
+  await expect(page.locator('.data-label')).toContainText('בדפדפן שלכם בלבד');
+});
+
+test('nobody else can frame a real copy', async ({ request }) => {
+  expect((await request.get('/')).headers()['content-security-policy']).toBe("frame-ancestors 'self'");
 });
 
 test('what was entered is there after closing and opening again', async ({ page, context }) => {

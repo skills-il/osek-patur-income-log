@@ -8,12 +8,12 @@ export type DataLabelProps = {
 };
 
 const WHERE: Record<DataLabelProps['storedIn'], string> = {
-  'user-database': 'במסד נתונים של מי שמפעיל את האפליקציה',
+  'user-database': 'במסד נתונים ב-Supabase, בחשבון של מי שהקים את ההעתק הזה. שום דבר לא נשלח ל-Skills\u00a0IL',
   browser: 'בדפדפן שלכם בלבד. שום דבר לא נשלח אלינו או לאף אחד אחר',
   none: 'בשום מקום. מה שתזינו נמחק כשתסגרו את הדף',
 };
 
-const NAMES: Record<string, string> = { income: 'סכומי ההכנסות', client_name: 'שמות לקוחות, אם רשמתם' };
+const NAMES: Record<string, string> = { income: 'סכומי ההכנסות', client_name: 'שמות לקוחות, אם רשמתם', email: 'המייל שלכם, לכניסה' };
 
 export function DataLabel({ personal, storedIn }: DataLabelProps) {
   return (

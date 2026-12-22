@@ -35,6 +35,7 @@ test('demo mode opens on sample data, under a banner, with equipment kept out of
   await page.goto('/');
   await expect(page.locator('.demo-banner')).toContainText('גרסת הדגמה');
   await expect(page.locator('.status .total')).toContainText('89,400');
+  await expect(page.locator('.status .sample')).toHaveText('נתונים לדוגמה');
   await expect(page.locator('.status')).toContainText('33,433');
   await expect(page.locator('.status')).toContainText('2,600');
   await expect(page.locator('.status')).toContainText('מעל התקרה');

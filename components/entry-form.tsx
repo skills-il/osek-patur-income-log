@@ -60,12 +60,12 @@ export function EntryForm({ today, editing, clients, onSave, onCancel }: Props) 
         </div>
         <div className="field">
           <label htmlFor="client">לקוח <span className="optional">(לא חובה)</span></label>
-          <input id="client" list="clients" autoComplete="off" value={client} onChange={(e) => setClient(e.target.value)} />
+          <input id="client" maxLength={200} list="clients" autoComplete="off" value={client} onChange={(e) => setClient(e.target.value)} />
           <datalist id="clients">{clients.map((c) => <option key={c} value={c} />)}</datalist>
         </div>
         <div className="field">
           <label htmlFor="note">על מה <span className="optional">(לא חובה)</span></label>
-          <input id="note" autoComplete="off" value={note} onChange={(e) => setNote(e.target.value)} />
+          <input id="note" maxLength={500} autoComplete="off" value={note} onChange={(e) => setNote(e.target.value)} />
         </div>
       </div>
       <label className="check">

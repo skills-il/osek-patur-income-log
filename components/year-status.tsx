@@ -1,6 +1,7 @@
 'use client';
 
 import { ceilingFor } from '@/lib/ceiling';
+import { DEMO_MODE } from '@/lib/demo';
 import { level, money, projection, roughMoney, yearElapsed, yearlyBasis, yearOf, yearTotals, type Ledger } from '@/lib/ledger';
 
 /** How much was recorded this year, against the ceiling and against the calendar. */
@@ -18,7 +19,10 @@ export function YearStatus({ ledger, year, today }: { ledger: Ledger; year: numb
 
   return (
     <section className="status" data-level={state === 'ok' && expectedOver ? 'near' : state} aria-labelledby="status-title">
-      <h2 id="status-title">המחזור שרשמתם ב-{year}</h2>
+      <div className="status-head">
+        <h2 id="status-title">המחזור שרשמתם ב-{year}</h2>
+        {DEMO_MODE && <span className="sample">נתונים לדוגמה</span>}
+      </div>
       <p className="total">{money(counted)}</p>
 
       {ceiling ? (

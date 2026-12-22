@@ -1,0 +1,26 @@
+# Supabase on your own computer, for development. `npm run db:start` reads this file.
+# Your real project at supabase.com does not.
+project_id = "osek-patur-income-log"
+
+[api]
+port = 56321
+
+[db]
+port = 56322
+shadow_port = 56320
+major_version = 17
+
+# scripts/setup-db.mjs creates the tables, here and on every deploy.
+[db.migrations]
+enabled = false
+
+[db.seed]
+enabled = false
+
+[auth]
+site_url = "http://localhost:3000"
+# As in a new project at supabase.com. The App does not count on this being off.
+enable_signup = true
+
+[auth.email]
+enable_confirmations = false
