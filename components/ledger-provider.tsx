@@ -38,7 +38,7 @@ export function useStore() {
 
 /** The open log. Only for components inside <LedgerGate>. */
 export function useLedger() {
-  const { ledger, today, update } = useStore();
+  const { ledger, today, update, replace } = useStore();
   if (!ledger) throw new Error('useLedger outside LedgerGate');
-  return { ledger, today, update };
+  return { ledger, today, update, replace };
 }

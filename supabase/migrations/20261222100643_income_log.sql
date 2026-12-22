@@ -77,6 +77,9 @@ begin
   if not exists (select 1 from public.members m where m.user_id = me) then
     raise exception 'not a member' using errcode = '42501';
   end if;
+  if (changes ->> 'replace')::boolean then
+    delete from public.entries e where e.user_id = me;
+  end if;
   delete from public.entries e
     where e.user_id = me and e.id in (select jsonb_array_elements_text(changes -> 'remove'));
   insert into public.entries (user_id, id, date, agorot, client, note, equipment)
@@ -86,9 +89,12 @@ begin
   on conflict (user_id, id) do update set
     date = excluded.date, agorot = excluded.agorot, client = excluded.client,
     note = excluded.note, equipment = excluded.equipment;
-  insert into public.settings (user_id, start_date, last_backup)
+  -- A setting that is not mentioned stays as it is.
+  insert into public.settings as s (user_id, start_date, last_backup)
     values (me, (changes ->> 'startDate')::date, (changes ->> 'lastBackup')::date)
-  on conflict (user_id) do update set start_date = excluded.start_date, last_backup = excluded.last_backup;
+  on conflict (user_id) do update set
+    start_date = case when changes ? 'startDate' then excluded.start_date else s.start_date end,
+    last_backup = case when changes ? 'lastBackup' then excluded.last_backup else s.last_backup end;
 end
 $$;
 

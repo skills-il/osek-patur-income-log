@@ -10,7 +10,7 @@ import { emptyLedger, isDate, parseBackup, type Ledger } from '@/lib/ledger';
 const heDate = (d: string) => d.split('-').reverse().map(Number).join('.');
 
 export function Backup() {
-  const { ledger, today, update } = useLedger();
+  const { ledger, today, update, replace: replaceLog } = useLedger();
   const { account, unsaved } = useStore();
   const [incoming, setIncoming] = useState<Ledger | null>(null);
   const [clearing, setClearing] = useState(false);
@@ -21,7 +21,7 @@ export function Backup() {
   const save = () => {
     const next = { ...ledger, lastBackup: today };
     download(`osek-patur-backup-${today}.json`, JSON.stringify(next, null, 2), 'application/json');
-    update(() => next);
+    update((l) => ({ ...l, lastBackup: today }));
     setMessage('הגיבוי ירד למכשיר שלכם.');
   };
   const read = async (ev: ChangeEvent<HTMLInputElement>) => {
@@ -35,13 +35,13 @@ export function Backup() {
   };
   const replace = () => {
     if (!incoming) return;
-    update(() => incoming);
+    replaceLog(incoming);
     setStart(incoming.startDate ?? '');
     setMessage(`היומן שוחזר, עם ${incoming.entries.length} הכנסות.`);
     setIncoming(null);
   };
   const clear = () => {
-    update(emptyLedger);
+    replaceLog(emptyLedger());
     setStart('');
     setClearing(false);
     setMessage('היומן נמחק.');

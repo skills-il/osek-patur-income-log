@@ -7,12 +7,12 @@ import { HAS_DATABASE } from '@/lib/database';
 
 /** Shows its children once the log is open. The page's title and legal notice stay outside it. */
 export function LedgerGate({ children }: { children: ReactNode }) {
-  const { ledger, closed, today, unsaved, retry, update, account } = useStore();
+  const { ledger, closed, today, unsaved, retry, account } = useStore();
   const again = <button type="button" className="primary" onClick={retry}>ניסיון נוסף</button>;
 
   switch (closed?.why) {
     case 'sign-in':
-      return <SignIn />;
+      return <SignIn unsaved={unsaved} />;
     case 'create-owner':
       return <CreateOwner />;
     case 'damaged':
@@ -76,8 +76,8 @@ export function LedgerGate({ children }: { children: ReactNode }) {
       {found && (
         <section className="card" aria-labelledby="found-title">
           <h2 id="found-title">מצאנו יומן קודם בדפדפן הזה</h2>
-          <p>יש בו {found.entries.length === 1 ? 'הכנסה אחת' : `${found.entries.length} הכנסות`}. אפשר להעתיק אותו לחשבון שלכם, והוא יופיע בכל מכשיר.</p>
-          <button type="button" className="primary" onClick={() => update(() => found)}>העתקה לחשבון</button>
+          <p>יש בו {found.entries.length === 1 ? 'הכנסה אחת' : `${found.entries.length} הכנסות`}. אפשר להעתיק אותו לחשבון שלכם, והוא יופיע בכל מכשיר. אחרי ההעתקה הוא יימחק מהדפדפן.</p>
+          <button type="button" className="primary" onClick={account.copyFromBrowser}>העתקה לחשבון</button>
         </section>
       )}
       {children}

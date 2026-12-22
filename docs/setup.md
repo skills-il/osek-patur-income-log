@@ -29,9 +29,13 @@
 
 ## דברים שיקרו
 
-**שכחתי את הסיסמה.** במחשב עם הקוד, בתיקייה של האפליקציה:
+**שכחתי את הסיסמה.** אל תמחקו את המשתמש ב-Supabase: היומן שלו יימחק איתו. במקום זה, במחשב שמותקן בו [Node.js](https://nodejs.org):
+
+1. במאגר שלכם ב-GitHub לחצו Code ואז Download ZIP, ופתחו את הקובץ.
+2. פתחו מסוף (Terminal) בתיקייה שנפתחה, והריצו שורה אחרי שורה. אפשר גם לבקש מסוכן קוד לעשות את זה, אבל אז הסיסמה החדשה תופיע בשיחה.
 
 ```
+npm install
 npx vercel link
 npx vercel env pull .env.local --environment=production
 npm run db:password

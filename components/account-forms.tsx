@@ -68,10 +68,11 @@ function AccountForm({ title, children, button, busy, isNew, submit }: Props) {
   );
 }
 
-export function SignIn() {
+export function SignIn({ unsaved }: { unsaved: boolean }) {
   return (
     <AccountForm title="כניסה ליומן" button="כניסה" busy="נכנסים…" isNew={false} submit={signIn}>
       <p>היומן שמור בחשבון, ונפתח בכל מכשיר שנכנסים ממנו.</p>
+      {unsaved && <p className="error">יש שינוי שעוד לא נשמר. היכנסו עם אותו חשבון כדי לשמור אותו. כניסה עם חשבון אחר תמחק אותו.</p>}
     </AccountForm>
   );
 }

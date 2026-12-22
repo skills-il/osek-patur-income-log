@@ -14,6 +14,15 @@ export function logInBrowser(): Ledger | null {
   }
 }
 
+/** After it was copied to an account, or everything was deleted. */
+export function forgetLogInBrowser() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // Storage is blocked, so there is nothing in it.
+  }
+}
+
 /** Keeps the log in this browser only. Works with nothing to set up. */
 export function useBrowserLog(): Store {
   const [ledger, setLedger] = useState<Ledger | null>(null);
@@ -61,6 +70,7 @@ export function useBrowserLog(): Store {
     ledger: damaged === null ? ledger : null,
     closed: damaged !== null ? { why: 'damaged', raw: damaged } : ledger ? null : { why: 'loading' },
     update,
+    replace: (log) => update(() => log),
     unsaved,
     retry: () => { if (ledger) save(ledger); },
   };

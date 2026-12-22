@@ -9,6 +9,11 @@ if (!url || process.env.NEXT_PUBLIC_DEMO_MODE === '1') {
   console.log('setup-db: no database connected, nothing to do.');
   process.exit(0);
 }
+// A preview of a branch usually shares the real database. A change nobody merged must not reach it.
+if (process.env.VERCEL_ENV === 'preview') {
+  console.log('setup-db: this is a preview, so the tables are left as they are.');
+  process.exit(0);
+}
 
 /** Supabase signs its databases with its own certificate. Check it, instead of trusting any server. */
 export function connection(raw) {
@@ -20,9 +25,10 @@ export function connection(raw) {
 
 const folder = new URL('../supabase/migrations/', import.meta.url);
 const files = readdirSync(folder).filter((f) => /^\d{14}_.+\.sql$/.test(f)).sort();
-const db = new pg.Client({ ...connection(url), connectionTimeoutMillis: 20_000 });
+let db;
 
 try {
+  db = new pg.Client({ ...connection(url), connectionTimeoutMillis: 20_000 });
   await db.connect();
   await db.query('begin');
   // Two deploys at once wait for each other. The lock ends with the transaction.
@@ -43,10 +49,14 @@ try {
   await db.query('commit');
   console.log('setup-db: the tables are ready.');
 } catch (error) {
-  // The message only: the error object can carry the connection details.
-  console.error(`setup-db: could not prepare the database. ${error.message}`);
-  console.error('If this is a free Supabase project it may be paused. Open it at supabase.com, resume it, and deploy again.');
+  // Never print the error object: it can hold the whole address, password included.
+  if (error.code === 'ERR_INVALID_URL') {
+    console.error('setup-db: POSTGRES_URL_NON_POOLING is not a valid address. If the password has characters like / # ? @, write them percent-encoded (/ is %2F).');
+  } else {
+    console.error(`setup-db: could not prepare the database. ${error.message}`);
+    console.error('If this is a free Supabase project it may be paused. Open it at supabase.com, resume it, and deploy again.');
+  }
   process.exitCode = 1;
 } finally {
-  await db.end().catch(() => {});
+  await db?.end().catch(() => {});
 }

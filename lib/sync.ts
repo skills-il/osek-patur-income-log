@@ -1,7 +1,15 @@
 import type { Entry, Ledger } from './ledger';
 
 /** What the database function save_log() takes. */
-export type Changes = { upsert: Entry[]; remove: string[]; startDate: string | null; lastBackup: string | null };
+export type Changes = {
+  /** First delete everything this person has, also what this device never saw. */
+  replace?: true;
+  upsert: Entry[];
+  remove: string[];
+  /** Left out when unchanged, so that a tab that is behind does not undo another device's change. */
+  startDate?: string | null;
+  lastBackup?: string | null;
+};
 
 const same = (a: Entry, b: Entry) =>
   a.date === b.date && a.agorot === b.agorot && a.client === b.client && a.note === b.note && a.equipment === b.equipment;
@@ -18,7 +26,12 @@ export function changesBetween(before: Ledger, after: Ledger): Changes | null {
     return !was || !same(was, e);
   });
   const remove = before.entries.filter((e) => !kept.has(e.id)).map((e) => e.id);
-  const settings = before.startDate !== after.startDate || before.lastBackup !== after.lastBackup;
-  if (upsert.length === 0 && remove.length === 0 && !settings) return null;
-  return { upsert, remove, startDate: after.startDate, lastBackup: after.lastBackup };
+  const changes: Changes = { upsert, remove };
+  if (before.startDate !== after.startDate) changes.startDate = after.startDate;
+  if (before.lastBackup !== after.lastBackup) changes.lastBackup = after.lastBackup;
+  return upsert.length === 0 && remove.length === 0 && Object.keys(changes).length === 2 ? null : changes;
 }
+
+/** Makes the database hold exactly this log. For restoring a backup and for deleting everything. */
+export const replaceWith = (log: Ledger): Changes =>
+  ({ replace: true, upsert: log.entries, remove: [], startDate: log.startDate, lastBackup: log.lastBackup });

@@ -41,10 +41,12 @@ What keeps it private:
 - The secret key is used in one file, `app/actions.ts`, on the server. It creates the first owner
   and then refuses.
 - A save sends only what changed, in one transaction (`save_log`), so two devices do not overwrite
-  each other's entries. If both edit the same entry, the later save wins.
+  each other's entries. Restoring a backup and deleting everything replace the whole log instead. If both edit the same entry, the later save wins.
 
 `scripts/setup-db.mjs` runs before every build and applies the files in `supabase/migrations/` that
-have not run yet. It keeps the same record as the Supabase CLI, so you can use either.
+have not run yet.
+On Vercel it skips previews of a branch, which usually share the real database: the tables change
+only when the change is merged and deployed.
 
 | Setting | What it is | Public |
 |---|---|---|
@@ -54,7 +56,8 @@ have not run yet. It keeps the same record as the Supabase CLI, so you can use e
 | `POSTGRES_URL_NON_POOLING` | Lets the setup script create tables | **no** |
 
 Vercel fills in all four when Supabase is connected. For a project you made at supabase.com, copy
-them from its Connect window and API Keys page.
+the keys from its API Keys page, and the database address from its Connect window. Choose **Session
+pooler** (port 5432) there: Vercel can not reach the direct address.
 
 ### Work on it locally
 

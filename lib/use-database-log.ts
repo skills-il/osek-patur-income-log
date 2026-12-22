@@ -3,8 +3,11 @@ import { ownerState } from '@/app/actions';
 import { database } from './database';
 import { parseBackup, type Ledger } from './ledger';
 import type { Closed, Store } from './store';
-import { changesBetween } from './sync';
-import { logInBrowser } from './use-browser-log';
+import { changesBetween, replaceWith } from './sync';
+import { forgetLogInBrowser, logInBrowser } from './use-browser-log';
+
+/** A phone that lost its connection can leave a request hanging. After this it counts as failed. */
+const patience = () => AbortSignal.timeout(15_000);
 
 /**
  * Keeps the log in the owner's Supabase database, behind a sign-in. The screen changes at once and
@@ -21,6 +24,10 @@ export function useDatabaseLog(): Store {
   const stored = useRef<Ledger | null>(null);
   const user = useRef<string | null>(null);
   const sending = useRef(false);
+  /** The next save must leave exactly what is shown, not only add the difference. */
+  const replacing = useRef(false);
+  /** Remove the browser's old log once the next save is confirmed. */
+  const forgetting = useRef(false);
 
   const show = useCallback((next: Ledger | null) => {
     shown.current = next;
@@ -34,12 +41,23 @@ export function useDatabaseLog(): Store {
       const db = await database();
       while (shown.current && stored.current && shown.current !== stored.current) {
         const target = shown.current;
-        const changes = changesBetween(stored.current, target);
+        const whole = replacing.current;
+        const forget = forgetting.current;
+        const owner = user.current;
+        const changes = whole ? replaceWith(target) : changesBetween(stored.current, target);
         if (changes) {
-          const { error } = await db.rpc('save_log', { changes });
+          // Sending the same changes twice does no harm, so a save with no answer can be repeated.
+          const { error } = await db.rpc('save_log', { changes }).abortSignal(patience());
+          // Someone else signed in meanwhile: go on with what they changed, if anything.
+          if (user.current !== owner) continue;
           if (error) return setUnsaved(true);
         }
         stored.current = target;
+        if (whole && shown.current === target) replacing.current = false;
+        if (forget) {
+          forgetLogInBrowser();
+          forgetting.current = false;
+        }
         setUnsaved(false);
       }
     } catch {
@@ -54,7 +72,7 @@ export function useDatabaseLog(): Store {
     const before = shown.current;
     try {
       const db = await database();
-      const { data, error } = await db.rpc('read_log');
+      const { data, error } = await db.rpc('read_log').abortSignal(patience());
       // Something was entered, or someone else signed in, while this was on its way.
       if (shown.current !== before) return;
       if (error) throw error;
@@ -102,7 +120,11 @@ export function useDatabaseLog(): Store {
             return void signedOut();
           }
           if (user.current !== null && user.current !== next) {
+            // Someone else. Nothing of the last person's log may stay, not even an unsaved change.
             stored.current = null;
+            replacing.current = false;
+            forgetting.current = false;
+            setUnsaved(false);
             show(null);
           }
           user.current = next;
@@ -128,14 +150,21 @@ export function useDatabaseLog(): Store {
     };
   }, [read]);
 
+  const update = (change: (l: Ledger) => Ledger) => {
+    if (!shown.current || closed) return;
+    show(change(shown.current));
+    setInBrowser(null);
+    void send();
+  };
+
   return {
     ledger: closed ? null : ledger,
     closed,
-    update: (change) => {
-      if (!shown.current || closed) return;
-      show(change(shown.current));
-      setInBrowser(null);
-      void send();
+    update,
+    replace: (log) => {
+      replacing.current = true;
+      if (log.entries.length === 0) forgetting.current = true;
+      update(() => ({ ...log }));
     },
     unsaved,
     retry: () => {
@@ -146,6 +175,12 @@ export function useDatabaseLog(): Store {
     account: {
       email,
       inBrowser,
+      copyFromBrowser: () => {
+        if (!inBrowser) return;
+        forgetting.current = true;
+        const ids = new Set(inBrowser.entries.map((e) => e.id));
+        update((l) => ({ ...l, startDate: l.startDate ?? inBrowser.startDate, entries: [...l.entries.filter((e) => !ids.has(e.id)), ...inBrowser.entries] }));
+      },
       signOut: async () => { await (await database()).auth.signOut({ scope: 'local' }); },
     },
   };

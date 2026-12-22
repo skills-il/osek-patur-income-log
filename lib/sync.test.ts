@@ -20,9 +20,11 @@ test('a different order is not a change', () => {
   assert.equal(changesBetween(log(entry('a'), entry('b')), log(entry('b'), entry('a'))), null);
 });
 
-test('the opening date and last backup are sent when they change', () => {
-  const c = changesBetween(log(), { ...log(), startDate: '2026-03-01' });
-  assert.deepEqual(c, { upsert: [], remove: [], startDate: '2026-03-01', lastBackup: null });
+test('the opening date and last backup are sent only when they change', () => {
+  assert.deepEqual(changesBetween(log(), { ...log(), startDate: '2026-03-01' }), { upsert: [], remove: [], startDate: '2026-03-01' });
+  assert.deepEqual(changesBetween({ ...log(), lastBackup: '2026-03-01' }, log()), { upsert: [], remove: [], lastBackup: null });
+  // Another device may have set them since: a save about something else must not touch them.
+  assert.deepEqual(Object.keys(changesBetween(log(), log(entry('a')))!), ['upsert', 'remove']);
 });
 
 test('every field of an entry counts', () => {

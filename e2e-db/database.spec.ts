@@ -96,6 +96,19 @@ test('two devices see each other and keep each other\'s entries', async ({ brows
   await expect(computer.locator('.month li')).toHaveCount(2);
 });
 
+test('a tab that is behind does not undo what another device changed', async ({ browser }) => {
+  const [behind, other] = [await open(browser), await open(browser)];
+  await other.goto('/backup');
+  await other.getByLabel('תאריך פתיחת התיק').fill('2026-01-20');
+  await other.waitForLoadState('networkidle');
+  await add(behind, '1');
+  await behind.waitForLoadState('networkidle');
+  await other.reload();
+  await expect(other.getByLabel('תאריך פתיחת התיק')).toHaveValue('2026-01-20');
+  await behind.getByRole('button', { name: /^מחיקה, .*1 / }).first().click();
+  await behind.waitForLoadState('networkidle');
+});
+
 test('a stranger with the public key can read and write nothing', async () => {
   const nobody = visitor();
   for (const table of ['entries', 'settings', 'members']) expect((await nobody.from(table).select('*')).error).not.toBeNull();
@@ -180,11 +193,55 @@ test('a backup of 1,500 entries is restored whole, and comes back whole', async 
   expect((await saved).ok()).toBe(true);
   await page.reload();
   await expect(page.getByLabel('תאריך פתיחת התיק')).toHaveValue('2025-02-01');
+  // Added on another device, so this tab does not know about it. Deleting everything includes it.
+  const other = visitor();
+  await other.auth.signInWithPassword({ email: EMAIL, password: PASSWORD });
+  const extra = { id: 'extra', date: '2026-01-01', agorot: 100, client: '', note: '', equipment: false };
+  expect((await other.rpc('save_log', { changes: { upsert: [extra], remove: [] } })).error).toBeNull();
   await page.getByRole('button', { name: 'מחיקת כל ההכנסות' }).click();
   await expect(page.getByText('1500 ההכנסות')).toBeVisible();
   await expect(page.getByText('ממסד הנתונים, בכל המכשירים')).toBeVisible();
+  const cleared = page.waitForResponse('**/rpc/save_log');
   await page.getByRole('button', { name: 'מחיקת הכול' }).click();
+  await cleared;
+  expect((await other.rpc('read_log')).data.entries).toEqual([]);
+});
+
+test('a save that gets no answer is reported too, and can be tried again', async ({ browser }) => {
+  test.setTimeout(45_000);
+  const page = await open(browser);
+  await page.route('**/rpc/save_log', () => {});
+  await add(page, '77');
+  await expect(page.locator('.alert')).toContainText('עוד לא נשמר', { timeout: 25_000 });
+  await page.unroute('**/rpc/save_log');
+  await page.getByRole('button', { name: 'שמירה עכשיו' }).click();
+  await expect(page.locator('.alert')).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: /^מחיקה, .*77/ }).click();
   await page.waitForLoadState('networkidle');
+});
+
+test('signing in as someone else after an unsaved change does not carry it over', async ({ browser }) => {
+  const { data } = await admin.auth.admin.createUser({ email: 'maya@example.com', password: PASSWORD, email_confirm: true });
+  await admin.from('members').insert({ user_id: data.user!.id });
+  const page = await open(browser);
+  await page.route('**/rpc/save_log', (r) => r.abort());
+  await add(page, '55', 'סודי');
+  await expect(page.locator('.alert')).toBeVisible();
+  const tab = await page.context().newPage();
+  await tab.goto('/backup');
+  await tab.getByRole('button', { name: 'יציאה' }).click();
+  await expect(page.getByRole('heading', { name: 'כניסה ליומן' })).toBeVisible();
+  await expect(page.getByText('יש שינוי שעוד לא נשמר')).toBeVisible();
+  await page.unroute('**/rpc/save_log');
+  await fill(page, 'maya@example.com', PASSWORD);
+  await page.getByRole('button', { name: 'כניסה', exact: true }).click();
+  await expect(page.locator('.status')).toBeVisible();
+  await expect(page.locator('.alert')).toHaveCount(0);
+  await expect(page.getByText('סודי')).toHaveCount(0);
+  await add(page, '5');
+  await page.waitForLoadState('networkidle');
+  expect((await admin.auth.admin.deleteUser(data.user!.id)).error).toBeNull();
 });
 
 test('a log from before the database was connected can be copied to the account', async ({ browser }) => {
@@ -199,6 +256,8 @@ test('a log from before the database was connected can be copied to the account'
   await expect(page.locator('.month li')).toContainText('ותיק');
   await page.waitForLoadState('networkidle');
   await expect((await open(browser)).locator('.month li')).toContainText('ותיק');
+  // Now in the account. Leaving it here would offer it to the next person who signs in.
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('osek-patur-income-log'))).toBeNull();
 });
 
 test('signing out leaves nothing of the log on the screen or in the browser', async ({ browser }) => {

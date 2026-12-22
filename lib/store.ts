@@ -15,6 +15,8 @@ export type Store = {
   ledger: Ledger | null;
   closed: Closed | null;
   update: (change: (l: Ledger) => Ledger) => void;
+  /** Puts this log in place of everything, also of what another device added meanwhile. */
+  replace: (log: Ledger) => void;
   /** True when what is on the screen could not be saved. */
   unsaved: boolean;
   /** Tries again to read or to save. */
@@ -25,5 +27,7 @@ export type Store = {
     signOut: () => Promise<void>;
     /** A log left in this browser from before the database was connected. */
     inBrowser: Ledger | null;
+    /** Adds that log to the account, then removes it from this browser. */
+    copyFromBrowser: () => void;
   };
 };
