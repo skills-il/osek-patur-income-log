@@ -6,6 +6,6 @@ export default defineConfig({
   testDir: 'e2e-db',
   workers: 1,
   forbidOnly: !!process.env.CI,
-  use: { baseURL: 'http://localhost:3102', locale: 'he-IL', ...devices['Desktop Chrome'] },
-  webServer: { command: 'npx next start -p 3102', url: 'http://localhost:3102', reuseExistingServer: false, timeout: 60_000 },
+  use: { baseURL: 'http://localhost:3162', locale: 'he-IL', ...devices['Desktop Chrome'] },
+  webServer: { command: 'npx next start -p 3162', url: 'http://localhost:3162', reuseExistingServer: false, timeout: 60_000 },
 });

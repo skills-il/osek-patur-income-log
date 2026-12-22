@@ -6,15 +6,15 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  use: { baseURL: 'http://localhost:3100', locale: 'he-IL' },
+  use: { baseURL: 'http://localhost:3160', locale: 'he-IL' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    command: 'npx next start -p 3100',
-    url: 'http://localhost:3100',
-    reuseExistingServer: !process.env.CI,
+    command: 'npx next start -p 3160',
+    url: 'http://localhost:3160',
+    reuseExistingServer: false,
     timeout: 60_000,
   },
 });
