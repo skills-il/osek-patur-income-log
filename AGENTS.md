@@ -21,8 +21,9 @@ automated checks before a person ever looks at it.
 - `description`: 10 to 300 characters. Shown on the card.
 - `name_en`, `description_en`: the App's name (up to 80 characters) and description (10 to 2000
   characters) in English. The submission form fills them in for you. Optional, but the check warns
-  when either is missing. In a regulated domain, open the English description with the same short
-  legal clause as the Hebrew one.
+  when either is missing. In a regulated domain both descriptions must open with the domain's exact
+  legal sentence; the submission form shows it and will not send without it. For `tax`:
+  `אינו ייעוץ מס ואינו דוח שהוגש.` and `Not tax advice and not a filed return.`
 - `license`: `MIT`. Apps are listed only under MIT.
 - `template`: `skills-il/app-template@1`. Keep it; it tells the checks which rules apply.
 - `stack`: `nextjs`.

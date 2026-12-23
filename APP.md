@@ -3,7 +3,7 @@ name: osek-patur-income-log
 description: אינו ייעוץ מס ואינו דוח שהוגש. יומן הכנסות לעוסק פטור. רושמים כל הכנסה לאורך השנה, ורואים כמה נשאר עד התקרה ואיפה תסתיים השנה בקצב הזה.
 name_en: Exempt Dealer Income Log
 description_en: |
-  Not tax advice, and not a filed report. A personal log for Israeli exempt dealers (osek patur): record each payment as it comes in and see, all year, how much is left before the yearly ceiling.
+  Not tax advice and not a filed return. A personal log for Israeli exempt dealers (osek patur): record each payment as it comes in and see, all year, how much is left before the yearly ceiling.
 
   - See how much you have recorded this year and how much is left.
   - Get an estimate of where the year will end at the current pace, and a warning before you pass the ceiling.
