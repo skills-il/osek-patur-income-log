@@ -7,10 +7,6 @@ import { HAS_DATABASE, STORED_IN } from '@/lib/database';
 export default function Home() {
   return (
     <>
-      <header className="page-header">
-        <h1>יומן הכנסות לעוסק פטור</h1>
-        <p>רושמים כל הכנסה כשהיא מגיעה, ורואים לאורך השנה כמה נשאר עד התקרה.</p>
-      </header>
       <LegalNotice>
         <p>
           זה יומן אישי. הוא אינו ייעוץ מס ואינו דוח שהוגש, והוא מסכם רק את מה שרשמתם, בלי בדיקה של יועץ מס או רואה חשבון.

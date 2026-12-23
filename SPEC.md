@@ -14,10 +14,12 @@ copy, on their own accounts.
 
 - **Log**: amount, transaction date, and optionally a client and what it was for. Entries can be
   edited, deleted and brought back. Several tabs or devices stay in step.
-- **Status**: the year's total against that year's ceiling. Amber from 80% of the ceiling, or when
-  the pace points past it. Red only above it, not at it.
-- **Pace**: income up to today, spread over the days that passed, extended to 31 December. Shown
-  only after 60 days. It is never lower than what is already recorded.
+- **Status**: the year's total against that year's ceiling. The page says what to do from 80%
+  of the ceiling, or when the pace points past it. Red only above it, not at it. A chart shows the
+  year climbing month by month to the ceiling; the text beside it says the same.
+- **Pace**: income up to today, spread over the days that passed, extended to 31 December, with
+  the first month that ends above the ceiling at that pace. Shown only after 60 days, and not once the
+  ceiling is passed. It is never lower than what is already recorded.
 - **Equipment sales** are recorded but not counted (VAT Law section 1, definition of turnover).
 - **Opened mid-year**: the ceiling is not reduced. The App also shows the average month times
   twelve, which is how a partial year is measured when classifying the next one (Registration

@@ -64,7 +64,7 @@ function activity(year: number, today: string, startDate: string | null) {
   const from = utc(startDate && yearOf(startDate) === year ? startDate : `${year}-01-01`);
   const days = (utc(`${year}-12-31`) - from) / DAY + 1;
   const passed = Math.min(days, Math.max(0, (utc(today) - from) / DAY + 1));
-  return { days, passed };
+  return { from, days, passed };
 }
 
 /** The share of the year that has passed, today included, counted from the opening date. */
@@ -80,6 +80,31 @@ export function projection(entries: Entry[], year: number, today: string, startD
   const mine = inYear(entries, year).filter((e) => !e.equipment);
   const soFar = sum(mine.filter((e) => e.date <= today));
   return Math.max(Math.round((soFar / passed) * days), sum(mine));
+}
+
+export type Step = { recorded: number; expected: number | null };
+
+/**
+ * The year as it climbs: for each month, what was recorded from January to its end, and, from the
+ * current month on, where the same pace would bring it. December's `expected` is `projection`.
+ */
+export function climb(entries: Entry[], year: number, today: string, startDate: string | null): Step[] {
+  const { from, passed } = activity(year, today, startDate);
+  const paced = projection(entries, year, today, startDate) !== null;
+  const soFar = sum(inYear(entries, year).filter((e) => !e.equipment && e.date <= today));
+  let recorded = 0;
+  return monthTotals(entries, year).map((total, i) => {
+    recorded += total;
+    if (!paced || i + 1 < Number(today.slice(5, 7))) return { recorded, expected: null };
+    const days = (Date.UTC(year, i + 1, 0) - from) / DAY + 1;
+    return { recorded, expected: Math.max(Math.round((soFar / passed) * days), recorded) };
+  });
+}
+
+/** The first month, 0 to 11, whose pace ends above the ceiling. Null when none does. */
+export function crossingMonth(steps: Step[], ceiling: number): number | null {
+  const i = steps.findIndex((s) => s.expected !== null && s.expected > ceiling);
+  return i === -1 ? null : i;
 }
 
 /**
