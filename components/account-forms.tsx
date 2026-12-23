@@ -51,7 +51,7 @@ function AccountForm({ title, children, button, busy, isNew, submit }: Props) {
   };
 
   return (
-    <form className="card account" onSubmit={go} noValidate aria-labelledby="account-title">
+    <form className="slip account" onSubmit={go} noValidate aria-labelledby="account-title">
       <h2 id="account-title">{title}</h2>
       {children}
       <div className="field">

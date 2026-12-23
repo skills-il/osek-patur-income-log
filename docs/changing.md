@@ -9,6 +9,7 @@ Written for you and for your coding agent. Read [AGENTS.md](../AGENTS.md) first 
 | What is counted, projections, the backup format | `lib/ledger.ts`, with its tests in `lib/ledger.test.ts` |
 | The yearly ceiling | `rules.json`, with a link to the Tax Authority or Reshumot |
 | Screens | `app/` for the pages, `components/` for what is on them |
+| The chart of the year | `components/year-chart.tsx`, from `climb` in `lib/ledger.ts` |
 | Colours, spacing, type | the variables at the top of `app/globals.css` |
 | The tables, and who may read them | a new file in `supabase/migrations/` |
 | Where the log is kept | `lib/store.ts`, then one line in `components/ledger-provider.tsx` |

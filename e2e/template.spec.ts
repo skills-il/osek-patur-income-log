@@ -42,6 +42,45 @@ test('demo mode opens on sample data, under a banner, with equipment kept out of
   await expect(page.locator('.status')).toHaveAttribute('data-level', 'near');
 });
 
+test('the answer comes first, with the month the pace passes the ceiling', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.status h2')).toHaveText(/^נשארו \D*33,433\D* עד התקרה$/);
+  await expect(page.locator('.status')).toContainText('ותעברו את התקרה בדצמבר');
+  await expect(page.locator('.gauge')).toBeVisible();
+  await page.getByLabel('סכום בשקלים').fill('40000');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.status h2')).toHaveText(/^עברתם את התקרה ב-\D*6,567\D*$/);
+  await expect(page.locator('.status')).not.toContainText('אם הקצב יימשך');
+});
+
+test('a month shows its sum only when it adds up more than one income', async ({ page }) => {
+  await page.goto('/');
+  const month = (name: string) => page.locator('.month', { has: page.getByRole('heading', { name }) }).locator('h3');
+  await expect(month('ינואר')).toContainText('10,000');
+  await expect(month('ספטמבר')).toHaveText('ספטמבר');
+  // One income and one equipment sale: the sale is not counted, so there is nothing to add up.
+  await expect(month('מאי')).toHaveText('מאי');
+});
+
+test('on a phone, a button at the bottom leads back to the form', async ({ page }, info) => {
+  await page.goto('/');
+  const add = page.getByRole('button', { name: 'הוספת הכנסה' });
+  await page.locator('.data-label').scrollIntoViewIfNeeded();
+  if (info.project.name !== 'mobile') return expect(add).toBeHidden();
+  await add.click();
+  await expect(page.getByLabel('סכום בשקלים')).toBeFocused();
+  await expect(page.getByLabel('סכום בשקלים')).toBeInViewport();
+  await expect(add).toBeHidden();
+});
+
+test('no button is smaller than 44 pixels', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.status')).toBeVisible();
+  const small = await page.locator('button:visible, select:visible, nav a').evaluateAll((all) =>
+    all.map((e) => ({ e: e.getAttribute('aria-label') ?? e.textContent, r: e.getBoundingClientRect() })).filter(({ r }) => r.width < 44 || r.height < 44).map(({ e }) => e));
+  expect(small).toEqual([]);
+});
+
 test('adding income moves the total, and passing the ceiling says what to do', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('סכום בשקלים').fill('10,000');

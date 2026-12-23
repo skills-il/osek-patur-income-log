@@ -37,16 +37,17 @@ export function EntryForm({ today, editing, clients, onSave, onCancel }: Props) 
   };
 
   return (
-    <form className="card entry-form" onSubmit={submit} noValidate aria-labelledby="form-title">
+    <form id="entry-form" className="slip" onSubmit={submit} noValidate aria-labelledby="form-title">
       <h2 id="form-title">{editing ? 'עריכת הכנסה' : 'הוספת הכנסה'}</h2>
       <div className="fields">
-        <div className="field">
+        <div className="field amount">
           <label htmlFor="amount">סכום בשקלים</label>
           <input
             id="amount" ref={amountRef} inputMode="decimal" autoComplete="off" dir="ltr" value={amount} autoFocus={editing !== null}
             aria-invalid={errors.amount ? true : undefined} aria-describedby={errors.amount ? 'amount-error' : undefined}
             onChange={(e) => setAmount(e.target.value)}
           />
+          <span className="shekel" aria-hidden="true">₪</span>
           {errors.amount && <p id="amount-error" className="error">{errors.amount}</p>}
         </div>
         <div className="field">

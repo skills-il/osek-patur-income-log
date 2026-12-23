@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  type Entry, emptyLedger, yearlyBasis, level, monthTotals, parseAmount, parseBackup, projection, toCsv, yearElapsed, yearTotals,
+  type Entry, climb, crossingMonth, emptyLedger, yearlyBasis, level, monthTotals, parseAmount, parseBackup, projection, toCsv, yearElapsed, yearTotals,
 } from './ledger.ts';
 
 const entry = (date: string, shekels: number, more: Partial<Entry> = {}): Entry => ({
@@ -48,6 +48,40 @@ test('a projection needs sixty days, and only exists for the running year', () =
   // 14 March is day 73, a fifth of 365.
   assert.equal(projection(list, 2026, '2026-03-14', null), 5000000);
   assert.equal(projection(list, 2025, '2026-03-14', null), null);
+});
+
+test('the climb adds up month by month, and its pace ends where the projection does', () => {
+  const list = [entry('2026-01-05', 5000), entry('2026-02-05', 5000), entry('2026-02-06', 900, { equipment: true })];
+  const steps = climb(list, 2026, '2026-03-14', null);
+  assert.equal(steps.length, 12);
+  assert.deepEqual(steps.slice(0, 3).map((s) => s.recorded), [500000, 1000000, 1000000]);
+  assert.deepEqual(steps.slice(0, 2).map((s) => s.expected), [null, null]);
+  // 31 March is day 90, at 10,000 in 73 days.
+  assert.equal(steps[2].expected, Math.round((1000000 / 73) * 90));
+  assert.equal(steps[11].expected, projection(list, 2026, '2026-03-14', null));
+});
+
+test('the climb has no pace before sixty days, in another year, or below what is recorded ahead', () => {
+  const list = [entry('2026-01-05', 100), entry('2026-11-05', 90000)];
+  assert.ok(climb(list, 2026, '2026-02-10', null).every((s) => s.expected === null));
+  assert.ok(climb(list, 2026, '2027-03-14', null).every((s) => s.expected === null));
+  assert.equal(climb(list, 2026, '2026-03-14', null)[10].expected, 9010000);
+});
+
+test('the climb of a business opened mid-year counts days from its opening', () => {
+  const list = [entry('2026-07-10', 9200)];
+  // 1 July to 30 September is 92 days, and to 31 October 123.
+  const steps = climb(list, 2026, '2026-09-30', '2026-07-01');
+  assert.equal(steps[8].expected, 920000);
+  assert.equal(steps[9].expected, 1230000);
+});
+
+test('the month the pace passes the ceiling, and none when it only reaches it', () => {
+  const steps = climb([entry('2026-01-05', 7300)], 2026, '2026-03-14', null);
+  // 100 a day: 31 August is day 243, 30 September day 273.
+  assert.equal(crossingMonth(steps, 2430000), 8);
+  assert.equal(crossingMonth(steps, 2429999), 7);
+  assert.equal(crossingMonth(steps, 3650000), null);
 });
 
 test('entries dated later than today do not inflate the projection', () => {

@@ -5,6 +5,7 @@ import { DemoBanner } from '@/components/demo-banner';
 import { LedgerProvider } from '@/components/ledger-provider';
 import { Nav } from '@/components/nav';
 import '@fontsource-variable/assistant';
+import '@fontsource/miriam-libre/700.css';
 import './globals.css';
 
 export const metadata: Metadata = {
