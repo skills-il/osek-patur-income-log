@@ -8,6 +8,8 @@
   "properties": {
     "name": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 60 },
     "description": { "type": "string", "minLength": 10, "maxLength": 300 },
+    "name_en": { "description": "Optional. The App's name in English; the submission form fills it in. The validator warns when it is missing.", "type": "string", "pattern": "\\S", "maxLength": 80 },
+    "description_en": { "description": "Optional. The listing's description in English; the submission form fills it in. The validator warns when it is missing.", "type": "string", "minLength": 10, "maxLength": 2000 },
     "license": { "const": "MIT" },
     "template": { "type": "string", "pattern": "^skills-il/app-template@[0-9]+$" },
     "stack": { "const": "nextjs" },
@@ -43,6 +45,7 @@
     },
     "rules": { "enum": ["none", "file", "file+live"], "description": "file+live is reserved and rejected by the validator in v1" },
     "legal_domain": { "description": "Required. Non-regulated Apps declare general explicitly; the validator warns when general is declared but the code or listing looks regulated.", "enum": ["tax", "accounting", "employment", "benefits", "legal", "appraisal", "medical", "insurance", "real-estate", "general"] },
+    "category": { "description": "Optional. A Skills IL category slug, such as tax-and-finance. The submission form selects it; a slug the site does not have is ignored.", "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 60 },
     "data": {
       "type": "object",
       "additionalProperties": false,

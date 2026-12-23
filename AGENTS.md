@@ -19,6 +19,10 @@ automated checks before a person ever looks at it.
 
 - `name`: lowercase words joined by hyphens. Becomes the listing's address.
 - `description`: 10 to 300 characters. Shown on the card.
+- `name_en`, `description_en`: the App's name (up to 80 characters) and description (10 to 2000
+  characters) in English. The submission form fills them in for you. Optional, but the check warns
+  when either is missing. In a regulated domain, open the English description with the same short
+  legal clause as the Hebrew one.
 - `license`: `MIT`. Apps are listed only under MIT.
 - `template`: `skills-il/app-template@1`. Keep it; it tells the checks which rules apply.
 - `stack`: `nextjs`.
