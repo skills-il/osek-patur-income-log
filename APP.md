@@ -7,7 +7,7 @@ stack: nextjs
 deploy:
   env:
     - name: SETUP_CODE
-      description: "קוד שאתם ממציאים עכשיו, 8 תווים לפחות. תכתבו אותו פעם אחת, כשתיצרו את החשבון באתר החדש"
+      description: "קוד הקמה שתמציאו בעצמכם, 8 תווים לפחות. שמרו אותו: בכניסה הראשונה לאתר החדש תתבקשו לכתוב אותו, כדי שרק אתם תוכלו ליצור את החשבון"
       required: true
     - name: NEXT_PUBLIC_SUPABASE_URL
       description: "Supabase project address. Filled in by Vercel when Supabase is connected."
