@@ -69,7 +69,7 @@ name, the listing or the images.
 |---|---|
 | Name (Hebrew) | Required, 1 to 80 characters |
 | Description (Hebrew) | Required, up to 2000 characters |
-| Name and description (English) | Optional, same limits |
+| Name and description (English) | Optional, same limits. Filled in for you when `APP.md` has `name_en` and `description_en` |
 | Category | Required: one of the Skills IL categories the form lists |
 | Live demo | Required, `demo.url` from `APP.md`: exactly `https://<label>.vercel.app` with nothing after it but an optional `/`. It must open: we load it when you submit and again before approval |
 | Video | Optional: `https://www.youtube.com/watch?v=<id>`, `https://youtu.be/<id>` or `https://www.loom.com/share/<id>` |

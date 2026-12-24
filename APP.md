@@ -1,6 +1,18 @@
 ---
 name: osek-patur-income-log
 description: אינו ייעוץ מס ואינו דוח שהוגש. יומן הכנסות לעוסק פטור. רושמים כל הכנסה לאורך השנה, ורואים כמה נשאר עד התקרה ואיפה תסתיים השנה בקצב הזה.
+name_en: Exempt Dealer Income Log
+description_en: |
+  Not tax advice and not a filed return. A personal log for Israeli exempt dealers (osek patur): record each payment as it comes in and see, all year, how much is left before the yearly ceiling.
+
+  - See how much you have recorded this year and how much is left.
+  - Get an estimate of where the year will end at the current pace, and a warning before you pass the ceiling.
+  - Sales of business equipment are recorded separately and not counted in turnover.
+  - At year end, get a summary for the January declaration and a file for Excel.
+
+  Your data is kept in a database in your own account, behind a password. You can also run it without a database, and then it stays only in your browser.
+
+  The app itself is in Hebrew. The demo shows sample data only and saves nothing you enter.
 license: MIT
 template: skills-il/app-template@1
 stack: nextjs
